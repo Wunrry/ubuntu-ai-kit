@@ -1,0 +1,6 @@
+component	status	exit_code
+base	PASS	0
+whisper	PASS	0
+realtime	PASS	0
+ollama	PASS	0
+yolo	PASS	0

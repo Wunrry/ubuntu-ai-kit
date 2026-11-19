@@ -1,0 +1,10 @@
+{
+  "capture_opened": true,
+  "device": "default",
+  "sample_rate": 16000,
+  "seconds": 3.0,
+  "rms": 0.0,
+  "peak": 0.0,
+  "signal_detected": false,
+  "note": "有音频信号不代表中文转写准确度已验证；原始录音不会保存"
+}

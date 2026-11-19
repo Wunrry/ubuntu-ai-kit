@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "scope": "file-driven endpoint segmentation and Whisper inference",
+  "microphone_capture": "not_tested",
+  "device": "cpu",
+  "segments": [
+    "and so my fellow Americans ask not what you are cutting",
+    "and do for you ask what you can do for your country."
+  ],
+  "inference_seconds": [
+    0.9478893110062927,
+    0.2525775960093597
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-14T08:54:11.861039+00:00",
+  "install_all_repeat_exit": 0,
+  "install_all_password_entries": 1,
+  "consecutive_ollama_installs_and_test": "passed after fixing inherited installation lock",
+  "cuda_whisper_lock_dry_run": "passed, no GPU runtime validation",
+  "cuda_yolo_lock_dry_run": "passed, no GPU runtime validation",
+  "preflight_unit_tests": 4,
+  "shellcheck": "passed",
+  "python_compile": "passed",
+  "driver": "preexisting NVML mismatch, reboot still required",
+  "isaacsim": "not installed; preflight blocks this machine"
+}

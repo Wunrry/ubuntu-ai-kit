@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "device": "cpu",
+  "seconds": 0.21,
+  "sample": "astronaut.png",
+  "expected_class": "person",
+  "minimum_confidence": 0.5,
+  "objects": [
+    {
+      "class": "person",
+      "confidence": 0.8989
+    },
+    {
+      "class": "sports ball",
+      "confidence": 0.6769
+    }
+  ],
+  "annotated_image": "results/yolo/astronaut-detected.jpg"
+}

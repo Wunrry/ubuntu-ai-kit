@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "device": "cpu",
+  "model": "tiny",
+  "text": " And so my fellow Americans ask not what your country can do for you ask what you can do for your country.",
+  "seconds_including_load": 1.52,
+  "scope": "Known English audio, actual Whisper inference; Chinese accuracy not measured"
+}

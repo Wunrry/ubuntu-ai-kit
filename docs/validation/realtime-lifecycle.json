@@ -1,0 +1,7 @@
+{
+  "listener_opened": true,
+  "interrupt_sent": true,
+  "exit_code": 130,
+  "status": "passed",
+  "scope": "Default microphone stream opens; Ctrl+C closes process; no spoken-language quality assertion"
+}

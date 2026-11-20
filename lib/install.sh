@@ -168,8 +168,8 @@ run_yolo() {
 }
 run_isaacsim() {
     require_env isaacsim
-    # shellcheck disable=SC2034 # isaac_preflight 从 common.sh 读取该开关
-    if [[ "${1:-}" == --experimental ]]; then EXPERIMENTAL=1; shift; fi
+    # 兼容旧版命令，避免把该工具包选项传给 NVIDIA launcher。
+    if [[ "${1:-}" == --experimental ]]; then shift; fi
     isaac_preflight
     "$KIT_HOME/envs/isaacsim/bin/isaacsim" "$@"
 }

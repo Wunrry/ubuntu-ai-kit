@@ -21,7 +21,7 @@ Ubuntu AI Kit — Ubuntu 24.04 x86_64
   check-isaacsim                  Isaac Sim 5.1 硬件预检
 安装/测试选项：
   --device auto|cpu|cuda          默认 auto；K620 自动用 CPU
-  --experimental                允许显存低于 16 GB 的 RTX 实验安装 Isaac Sim
+Isaac Sim 显存低于官方 16 GB 规格时发出警告，不阻止安装。
 环境变量：AI_KIT_HOME（默认 ~/.local/share/ubuntu-ai-kit）
           AI_KIT_KEEP_AWAKE=0（跳过安装期间的临时防休眠）
 安装时请求 sudo 认证并自动续期；请以普通用户运行。
@@ -40,20 +40,20 @@ case "$command_name" in
     *) usage; exit 2 ;;
 esac
 DEVICE=auto
-EXPERIMENTAL=0
 if [[ "$command_name" != run ]]; then
     while (($#)); do
         case "$1" in
             --device) (($# >= 2)) || die '--device 缺少参数'; DEVICE=$2; shift 2 ;;
-            --experimental) EXPERIMENTAL=1; shift ;;
+            --experimental)
+                # 兼容旧版 Isaac Sim 命令；低显存现在默认只发出警告。
+                [[ "$component" == isaacsim || "$command_name" == check-isaacsim ]] || die '--experimental 仅用于 Isaac Sim。'
+                shift
+                ;;
             -h|--help) usage; exit 0 ;;
             *) die "未知参数：$1" ;;
         esac
     done
     case "$DEVICE" in auto|cpu|cuda) ;; *) die '--device 只能为 auto、cpu 或 cuda' ;; esac
-    if ((EXPERIMENTAL)) && [[ "$component" != isaacsim && "$command_name" != check-isaacsim ]]; then
-        die '--experimental 仅用于 Isaac Sim。'
-    fi
 fi
 # 在产生系统修改或请求密码之前校验命令。
 case "$command_name:$component" in

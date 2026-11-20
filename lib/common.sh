@@ -168,9 +168,7 @@ fetch_whisper_sample() {
         "$KIT_HOME/cache/jfk.flac" '63a4b1e4c1dc655ac70961ffbf518acd249df237e5a0152faae9a4a836949715'
 }
 isaac_preflight() {
-    local args=()
-    ((EXPERIMENTAL == 0)) || args+=(--experimental)
-    python3 "$ROOT/tests/check_isaacsim.py" "${args[@]}" --data-dir "$KIT_HOME" \
+    python3 "$ROOT/tests/check_isaacsim.py" --data-dir "$KIT_HOME" \
         --output "$KIT_HOME/results/isaacsim-preflight.json"
 }
 doctor() {

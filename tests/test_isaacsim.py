@@ -9,7 +9,9 @@ args = parser.parse_args()
 # 首次导入由 NVIDIA 自身显示 EULA；脚本不替用户自动接受。
 from isaacsim import SimulationApp
 
-app = SimulationApp({"headless": True, "width": 640, "height": 480})
+renderer = "RaytracedLighting"
+app = SimulationApp({"headless": True, "renderer": renderer, "disable_viewport_updates": True,
+                     "width": 640, "height": 480})
 try:
     import numpy as np
     from isaacsim.core.api import World
@@ -28,7 +30,8 @@ try:
         raise RuntimeError(f"物理仿真没有产生预期下落：{initial} -> {final}")
     if not -0.1 <= float(final[2]) <= 0.3:
         raise RuntimeError(f"方块未停在地面：{final}")
-    report = {"status": "passed", "isaacsim": "5.1.0", "scope": "120 physics steps, rendered headless",
+    report = {"status": "passed", "isaacsim": "5.1.0", "renderer": renderer,
+              "scope": "Headless Kit startup and 120 physics steps; no camera output",
               "initial_position": initial.tolist(), "final_position": final.tolist()}
     Path(args.output).write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

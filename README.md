@@ -9,7 +9,7 @@
 | 机器 | Whisper / 实时识别 / YOLO | Ollama | Isaac Sim 5.1.0 |
 |---|---|---|---|
 | 本机：双路 Xeon，128 GB 内存，Quadro K620 | CPU 环境，实际推理验证 | CPU，小模型验证 | 无 RT 核心，无法运行；仅交付脚本 |
-| 两台 RTX 5070 Ti 笔记本 | CUDA 13.0 + PyTorch 2.14.1 | 自动 GPU 加速，并检测实际显存加载 | 笔记本版通常为 12 GB 显存，低于官方 16 GB 最低要求；仅允许显式实验 |
+| 两台 RTX 5070 Ti 笔记本 | CUDA 13.0 + PyTorch 2.14.1 | 自动 GPU 加速，并检测实际显存加载 | 12 GB 显存低于官方 16 GB 最低规格；脚本警告后允许继续安装，实际运行待验证 |
 
 RTX 50 系列使用 Blackwell 架构，不能照搬旧显卡的 CUDA/PyTorch 环境。脚本为 CPU 与 CUDA 分别提供完整的依赖锁文件，并在测试时实际执行推理。GPU 环境运行失败不会被记为 CPU 测试通过。
 
@@ -209,19 +209,18 @@ GPU 笔记本将 `device=cpu` 改为 `device=0`。在有摄像头、桌面会话
 bash scripts/check-isaacsim.sh
 ```
 
-本项目使用 **Isaac Sim 5.1.0 + 独立 Python 3.11**，其官方要求包括 RTX GPU、32 GB 内存、16 GB 显存及合适驱动。本机 K620 无法运行。5070 Ti 笔记本版为 12 GB 显存时，默认预检会阻止安装；若要在笔记本上实验小场景：
+本项目使用 **Isaac Sim 5.1.0 + 独立 Python 3.11**。[NVIDIA 最低规格](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html#system-requirements)列出 16 GB 显存，并指出低显存主要影响复杂场景和多传感器工作负载。12 GB 的 RTX 5070 Ti 笔记本可在预检警告后继续安装；运行结果请以本机测试为准。缺少光线追踪核心（RT Cores）的 K620 仍被预检拦截。
 
 ```bash
-bash scripts/check-isaacsim.sh --experimental
-bash scripts/install-isaacsim.sh --experimental
-bash scripts/start-isaacsim.sh --experimental isaacsim.exp.compatibility_check
-bash scripts/test-isaacsim.sh --experimental
-bash scripts/start-isaacsim.sh --experimental
+bash scripts/install-isaacsim.sh
+bash scripts/start-isaacsim.sh isaacsim.exp.compatibility_check
+bash scripts/test-isaacsim.sh
+bash scripts/start-isaacsim.sh
 ```
 
-`--experimental` 仅放宽显存阈值，仍要求 RTX、驱动和内存条件。它不意味着低显存设备得到官方支持，也不能保证大场景、传感器、训练任务可运行。
+建议先在 Compatibility Checker 中运行 **Test Kit**，再执行基础场景测试。首次验证时先退出其他占用显存的推理程序，并用 `nvidia-smi` 观察显存占用。基础场景测试的通过结果只适用于该场景。
 
-显存达到要求的 RTX 设备可以省略 `--experimental`。首次导入或启动时，由 NVIDIA 显示许可条款和接受提示；请自行阅读、决定。脚本不预设接受许可。首次安装和启动需要下载大量包、扩展与资源，建议预留至少 100 GB 空间。
+首次导入或启动时，请按 NVIDIA 的提示阅读并决定是否接受许可。首次安装和启动需要下载大量包、扩展与资源，建议预留至少 100 GB 空间。
 
 本机只检查该分支脚本语法与硬件拦截逻辑，**没有安装或运行 Isaac Sim**。完整说明见 [Isaac Sim 安装说明](docs/ISAAC_SIM.md)。
 

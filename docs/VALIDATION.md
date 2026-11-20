@@ -48,7 +48,7 @@
 
 - Bash 语法检查及 ShellCheck 通过。
 - Python 脚本编译检查通过。
-- Isaac Sim 预检的 4 项单元测试通过：12 GB RTX 必须显式实验、16 GB RTX 基线可通过、K620 无法靠实验模式绕过、旧驱动无法靠实验模式绕过。
+- Isaac Sim 预检回归测试覆盖 12 GB RTX 警告后继续、16 GB RTX 通过，以及 K620、旧驱动、内存或磁盘不足的拦截。回归测试使用模拟硬件输出。
 - 安装脚本在独立伪终端下验证 sudo 密码输入，密码没有写入工具包文件或结果日志。
 
 ## 复制兼容性修复
@@ -70,6 +70,6 @@
 1. 安装 NVIDIA 580-open 驱动并重启，确认 `test-driver.sh` 通过。
 2. 运行 `install-all.sh`、`test-all.sh`，检查 Whisper/YOLO JSON 中 `device` 为 cuda，Ollama `size_vram` 大于 0。
 3. 选择笔记本麦克风，完成 `test-microphone.sh`，实际说中文并观察连续识别结果。
-4. 核实内存和显存；若为 12 GB RTX 5070 Ti，Isaac Sim 只能在显式实验模式下尝试，按官方兼容性检查和基础场景测试记录结果。
+4. 对 12 GB RTX 5070 Ti，先核实内存和驱动，再运行 Isaac Sim 官方 Compatibility Checker 和基础场景测试。记录显存占用与目标场景结果。
 
 本机驱动恢复需要保存工作后手动重启，再运行 `scripts/test-driver.sh`。本交付没有执行重启。

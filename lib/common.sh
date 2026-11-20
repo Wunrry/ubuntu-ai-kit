@@ -1,6 +1,8 @@
 # shellcheck shell=bash
 # shellcheck source=config/versions.env
 source "$ROOT/config/versions.env"
+# shellcheck source=lib/network.sh
+source "$ROOT/lib/network.sh"
 SUDO_KEEPALIVE_PID=
 KIT_HOME=${AI_KIT_HOME:-$HOME/.local/share/ubuntu-ai-kit}
 UV="$KIT_HOME/tools/bin/uv"
@@ -121,7 +123,10 @@ install_python_env() {
         die "已有 $name 环境使用另一计算设备。请先将 $env_dir 移走备份，再重新安装。"
     fi
     "$UV" venv --python /usr/bin/python3 --allow-existing "$env_dir"
-    "$UV" pip sync --python "$env_dir/bin/python" --require-hashes --index-strategy unsafe-best-match "$lock_file"
+    (
+        configure_uv_network "$profile"
+        "$UV" pip sync --python "$env_dir/bin/python" --require-hashes --index-strategy unsafe-best-match "$lock_file"
+    )
     "$UV" pip check --python "$env_dir/bin/python"
     if [[ "$profile" == "$CUDA_PROFILE" ]]; then
         "$env_dir/bin/python" "$ROOT/tests/check_torch.py" --require-cuda

@@ -3,6 +3,8 @@ set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 # shellcheck source=lib/common.sh
 source "$ROOT/lib/common.sh"
+# shellcheck source=lib/power.sh
+source "$ROOT/lib/power.sh"
 # shellcheck source=lib/install.sh
 source "$ROOT/lib/install.sh"
 # shellcheck source=lib/test.sh
@@ -21,6 +23,7 @@ Ubuntu AI Kit — Ubuntu 24.04 x86_64
   --device auto|cpu|cuda          默认 auto；K620 自动用 CPU
   --experimental                允许显存低于 16 GB 的 RTX 实验安装 Isaac Sim
 环境变量：AI_KIT_HOME（默认 ~/.local/share/ubuntu-ai-kit）
+          AI_KIT_KEEP_AWAKE=0（跳过安装期间的临时防休眠）
 安装时请求 sudo 认证并自动续期；请以普通用户运行。
 install all / test all 包含实时识别，不包含 Isaac Sim 和驱动安装。
 驱动需单独安装，重启后再继续；脚本不自动重启。
@@ -60,7 +63,7 @@ esac
 check_host
 init_paths
 init_log "$command_name-${component:-environment}"
-trap cleanup EXIT
+trap 'stop_sleep_inhibitor; cleanup' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'report_error "$?" "$LINENO"' ERR
@@ -71,6 +74,7 @@ case "$command_name" in
         flock -n 9 || die '已有安装任务正在运行，请等待结束。'
         if [[ "$component" == isaacsim ]]; then isaac_preflight; fi
         start_sudo
+        start_sleep_inhibitor
         "install_${component}"
         ;;
     test) "test_${component}" ;;

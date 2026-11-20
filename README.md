@@ -43,6 +43,8 @@ bash kit.sh --help
 
 **请以普通用户运行脚本。** 安装脚本会在开始时请求 sudo 密码，终端输入不回显；安装期间自动续期认证，结束后停止续期。密码不会写进配置、日志或教程。
 
+安装脚本会在取得 sudo 权限后临时阻止自动挂起，并在退出时解除。笔记本请接通电源、保持开盖；首次测试也会下载模型，可在 Ubuntu「设置 → 电源」暂时关闭自动挂起。若脚本提示防休眠未启用，请按[自动挂起排查](docs/TROUBLESHOOTING.md#自动挂起导致下载中断)操作。
+
 本机虽然已经手动安装 `curl`，但新机器不能假定存在它。基础安装脚本会通过 Ubuntu 自带的 `apt-get` 安装 `curl`、CA 证书、Git、Python 虚拟环境、FFmpeg 和 PortAudio 等依赖，无须预先使用 curl 下载脚本。
 
 ## 3. RTX 5070 Ti 笔记本：先安装驱动，再一键安装
@@ -74,6 +76,8 @@ bash scripts/test-all.sh
 ```
 
 `install all` 一次请求 sudo 认证，安装基础依赖、Whisper（包含实时识别依赖）、Ollama 和 YOLO。`test all` 下载语音样例、Whisper tiny 模型和 YOLO11n 权重，使用随包附带的 YOLO 图片执行检测，并汇总推理结果。**驱动和 Isaac Sim 使用独立入口**，因为前者需要重启，后者有单独的硬件和许可条件。
+
+Python 依赖下载会自动设置 uv 的超时、重试和并发，安装日志会列出所用值。已导出的 `UV_*` 网络参数优先，详见[下载超时与并发设置](docs/TROUBLESHOOTING.md#下载超时与并发设置)。
 
 ## 4. 本机 K620：验证 CPU 环境
 

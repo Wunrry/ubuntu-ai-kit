@@ -8,7 +8,8 @@ install_base() {
         libxkbcommon0 libxcb-cursor0 libxi6 libxrandr2 libxt6 libglu1-mesa \
         libportaudio2 portaudio19-dev pciutils ubuntu-drivers-common mokutil zstd unzip jq
     python3 -m venv "$KIT_HOME/tools"
-    "$KIT_HOME/tools/bin/python" -m pip install --disable-pip-version-check "uv==$UV_VERSION"
+    PIP_TIMEOUT="${PIP_TIMEOUT:-${PIP_DEFAULT_TIMEOUT:-60}}" PIP_RETRIES="${PIP_RETRIES:-5}" \
+        "$KIT_HOME/tools/bin/python" -m pip install --disable-pip-version-check "uv==$UV_VERSION"
     "$UV" --version
     printf '%s\n' 'Ubuntu 24.04 base ready' > "$KIT_HOME/state/base"
     log '基础环境完成；系统 Python 未安装 AI 软件包。'
@@ -132,11 +133,14 @@ UNIT
 install_isaacsim() {
     ensure_base
     local env_dir="$KIT_HOME/envs/isaacsim"
-    "$UV" python install "$ISAACSIM_PYTHON"
-    "$UV" venv --python "$ISAACSIM_PYTHON" --allow-existing "$env_dir"
-    # NVIDIA 官方 5.1.0 安装方式。独立 Python 3.11，避免污染系统 3.12。
-    "$UV" pip install --python "$env_dir/bin/python" \
-        "isaacsim[all,extscache]==$ISAACSIM_VERSION" --extra-index-url https://pypi.nvidia.com --index-strategy unsafe-best-match
+    (
+        configure_uv_network isaacsim
+        "$UV" python install "$ISAACSIM_PYTHON"
+        "$UV" venv --python "$ISAACSIM_PYTHON" --allow-existing "$env_dir"
+        # NVIDIA 官方 5.1.0 安装方式。独立 Python 3.11，避免污染系统 3.12。
+        "$UV" pip install --python "$env_dir/bin/python" \
+            "isaacsim[all,extscache]==$ISAACSIM_VERSION" --extra-index-url https://pypi.nvidia.com --index-strategy unsafe-best-match
+    )
     "$UV" pip freeze --python "$env_dir/bin/python" > "$KIT_HOME/locks/isaacsim-installed.txt"
     log 'Isaac Sim 包安装完成；该分支在 K620 上不做运行验证。'
     log '首次启动按 NVIDIA 提示阅读并接受许可，然后运行 scripts/test-isaacsim.sh。'

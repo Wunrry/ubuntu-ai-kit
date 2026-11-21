@@ -47,6 +47,28 @@ Whisper/YOLO 的 CUDA 环境包含 PyTorch 对应运行库；普通推理不要�
 
 如果报 `no kernel image is available`，检查输出中的 PyTorch 版本、CUDA 运行时和 GPU 计算能力。工具包当前 CUDA 环境为 `cu130`，运行脚本会调用该虚拟环境的解释器。
 
+## Isaac Sim 5.1 启动后段错误（R595）
+
+在 Ubuntu 24.04 的一台 RTX 5070 Ti 笔记本上，`595.99.02` 驱动通过预检，Isaac Sim 5.1.0 在 `app ready` 后于 `librtx.scenedb.plugin.so` 崩溃，脚本退出码为 **139**（段错误）。切换到 R580 后用户确认崩溃消失。该次日志无显存耗尽报错；两台笔记本都有 12 GB 显存。对于相同症状，优先复测 `580-open`，其余 Isaac Sim 环境先保持原样，以隔离驱动变量。[NVIDIA 的同类 R595 问题记录](https://github.com/isaac-sim/IsaacSim/issues/646)也建议使用 R580。
+
+先检查当前驱动、Ubuntu 仓库的候选版本和 APT 将要执行的操作：
+
+```bash
+nvidia-smi --query-gpu=name,driver_version --format=csv
+apt-cache policy nvidia-driver-580-open
+apt-get -s install nvidia-driver-580-open
+```
+
+确认有可用候选版本，且模拟输出符合预期的驱动及依赖变更后，从工具包目录运行 `bash scripts/install-driver.sh`。该脚本为 RTX 50 系列安装当前候选的 `nvidia-driver-580-open` 补丁版本；候选缺失或是转往其他分支的过渡包时，脚本会停止。保存工作并重启；如果 Secure Boot 提示注册 MOK，按下节操作。重新登录后验证实际加载的驱动，再复测仿真：
+
+```bash
+cd ~/ubuntu-ai-kit
+bash scripts/test-driver.sh
+PYTHONUNBUFFERED=1 bash scripts/test-isaacsim.sh
+```
+
+确认驱动版本为 `580.x`，并检查这次生成的 `results/isaacsim.json`（相对于工具包数据目录）是否包含 `"status": "passed"`。`app ready` 和硬件预检通过都只是启动阶段的信号。如果 APT 没有候选版本、模拟输出涉及其他系统软件，或重启后仍加载 R595，请先核对驱动安装来源和软件源，再决定切换方案。
+
 ## Secure Boot 与 MOK
 
 ```bash

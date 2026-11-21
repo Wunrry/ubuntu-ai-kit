@@ -65,7 +65,19 @@
 
 此前的 Ubuntu 24.04 安装结果见上表。发布前复测未在 Ubuntu 24.04 上重新执行 `install-all.sh`，也未重装系统驱动或 Ollama 服务。新笔记本仍需执行以下检查。
 
-## 新笔记本上的待验证事项
+## RTX 5070 Ti 笔记本实测
+
+两台笔记本的日志均报告 Ubuntu 24.04.4 LTS、RTX 5070 Ti Laptop GPU（12227 MiB）和 Isaac Sim 5.1.0。两台都收到低于 16 GB 的预检警告，仍进入 Kit 启动流程。
+
+| 机器 | NVIDIA 驱动 | 结果 | 证据 |
+|---|---|---|---|
+| 第一台 | `580.178.04` | 无窗口启动完成 | 日志出现 `Simulation App Startup Complete`；未提供方块测试结果 JSON |
+| 第二台，切换前 | `595.99.02` | 启动崩溃 | `app ready` 后出现 RTX 渲染器段错误（`librtx.scenedb.plugin.so`，退出码 139） |
+| 第二台，切换后 | R580 | 启动崩溃消失 | 用户复测确认；未提供新驱动的具体版本号或场景测试结果 JSON |
+
+这些记录支持在这套硬件上优先使用 R580。GUI、摄像头输出、机器人场景和联调负载的结果需分别记录。驱动检查和切换步骤见[故障排查](TROUBLESHOOTING.md#isaac-sim-51-启动后段错误r595)。
+
+## 新笔记本上的验证清单
 
 1. 安装 NVIDIA 580-open 驱动并重启，确认 `test-driver.sh` 通过。
 2. 运行 `install-all.sh`、`test-all.sh`，检查 Whisper/YOLO JSON 中 `device` 为 cuda，Ollama `size_vram` 大于 0。

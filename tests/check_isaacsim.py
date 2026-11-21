@@ -59,6 +59,10 @@ def inspect(data_dir=None):
                     warnings.append(f"{name} 驱动 {driver} 低于本项目 5.1.0 基线 580.65.06")
                     continue
                 compatible = True
+                if "GEFORCE RTX 50" in name.upper() and version[0] != 580:
+                    warnings.append(f"{name} 当前使用 R{version[0]}（{driver}）。"
+                                    "Isaac Sim 5.1.0 在 RTX 50 系列上优先使用 nvidia-driver-580-open；"
+                                    "R595 已出现过启动崩溃。参见 docs/TROUBLESHOOTING.md。")
                 if vram_mib is None:
                     warnings.append(f"无法读取 {name} 的显存容量；请核对 NVIDIA 兼容性检查结果")
                 elif vram_mib < 16000:

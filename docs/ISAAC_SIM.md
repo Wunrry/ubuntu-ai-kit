@@ -1,6 +1,8 @@
 # Isaac Sim 5.1.0 安装与验证说明
 
-本分支为可选项。在制作本工具包的 K620 主机上，没有安装、启动或运行测试 Isaac Sim；不能据此声称在 RTX 5070 Ti 笔记本上验证通过。
+在 Ubuntu 24.04 的 RTX 5070 Ti 笔记本上运行 Isaac Sim 5.1.0，优先使用 Ubuntu 仓库的 **`nvidia-driver-580-open`**。一台 12 GB 笔记本使用 `580.178.04` 完成无窗口启动；另一台使用 `595.99.02` 时在 `app ready` 后段错误，切换到 R580 后用户确认崩溃消失。若遇到相同症状，按[驱动切换与复测](TROUBLESHOOTING.md#isaac-sim-51-启动后段错误r595)操作。
+
+该组件为可选项。K620 缺少光线追踪核心，不在本项目的 Isaac Sim 运行范围内。
 
 ## 版本与路径
 
@@ -25,7 +27,7 @@ Python：3.11（由 uv 单独下载，不替换 Ubuntu 3.12）
 bash scripts/check-isaacsim.sh
 ```
 
-安装脚本在请求 sudo 认证前执行预检。预检沿用 RTX 型号、驱动不低于 580.65.06、约 32 GB 系统内存及数据目录所在文件系统至少 50 GiB 可用空间的检查。建议预留 100 GB 以上。若主目录所在文件系统低于 50 GiB，预检会发出警告；请核对扩展和缓存的实际位置与可用空间。
+安装脚本在请求 sudo 认证前执行预检。预检检查 RTX 型号、驱动版本至少为 `580.65.06`、约 32 GB 系统内存及数据目录所在文件系统至少 50 GiB 可用空间。预检会对 RTX 50 系列上的非 R580 驱动发出兼容性警告。预检通过后仍需运行 Kit 和基础场景测试；驱动切换通过单独的安装脚本执行。建议预留 100 GB 以上。若主目录所在文件系统低于 50 GiB，预检会发出警告；请核对扩展和缓存的实际位置与可用空间。
 
 [NVIDIA 的 5.1.0 最低规格](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html#system-requirements)列出 16 GB 显存。其脚注指出，低于 16 GB 的显卡在渲染每帧超过 1,600 万像素的复杂场景时可能显存不足；正文还提醒部分教程、基准测试和多传感器工作负载受限。1,600 万像素是文档举出的负载条件，低于该像素数仍需实测显存占用。
 
@@ -57,13 +59,13 @@ bash scripts/start-isaacsim.sh
 
 ## 目标机器验证记录
 
-记录实际 GPU 名称、显存、系统内存、驱动、`check-isaacsim.sh` 结果、官方 Compatibility Checker 结果、场景测试 JSON，以及能否打开图形界面。
+[两台 RTX 5070 Ti 笔记本的验证记录](VALIDATION.md#rtx-5070-ti-笔记本实测)区分了预检、无窗口启动和场景测试。复测时记录实际 GPU、驱动、预检状态、官方 Compatibility Checker 结果和本次场景测试的 JSON。图形界面和目标场景分别验证。
 
 12 GB 设备运行基础场景成功，也只能说明该小场景在当时环境下可运行，不改变官方最低要求。多摄像头、RTX 传感器、大场景或 Isaac Lab 训练需要另行验证。本工具包不包含 Isaac Lab 和 ROS 2 的安装。
 
 ## 依赖复刻的限制
 
-Whisper/YOLO 使用完整哈希锁文件。Isaac Sim 分支固定主版本，安装时会保存 `locks/isaacsim-installed.txt`，但未在此机器上解析、下载及验证所有 NVIDIA 依赖，所以没有把它标成完整锁定、可直接保证复刻的环境。
+Whisper 和 YOLO 使用完整哈希锁文件。Isaac Sim 固定应用版本，安装时将实际依赖保存到 `locks/isaacsim-installed.txt`。传递依赖未完整锁定，复刻时需要核对驱动版本和应用测试结果。
 
 如需正式部署，应在符合要求的目标 RTX 机器上完成安装和运行验证，再保存相关 NVIDIA 包、扩展缓存与精确版本清单，并遵守各自分发许可。
 

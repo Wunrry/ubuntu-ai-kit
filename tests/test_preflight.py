@@ -33,6 +33,13 @@ class IsaacPreflightTests(unittest.TestCase):
         self.assertIn("16 GB", report["warnings"][0])
         self.assertEqual(report["gpus"][0]["vram_mib"], 12227)
 
+    def test_r595_driver_warns_even_when_vram_meets_minimum(self):
+        gpu = "NVIDIA GeForce RTX 5080 Laptop GPU, 16376, 595.99.02"
+        report = self.check(gpu)
+        self.assertEqual(report["status"], "preflight_passed_with_warnings")
+        self.assertFalse(report["errors"])
+        self.assertIn("nvidia-driver-580-open", report["warnings"][0])
+
     def test_k620_remains_blocked(self):
         self.assertEqual(self.check("Quadro K620, 2048, 580.178.04")["status"], "blocked")
 

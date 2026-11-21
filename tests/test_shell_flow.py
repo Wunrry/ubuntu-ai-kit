@@ -55,6 +55,48 @@ class ShellFlowTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, expected, result.stderr)
 
+    def driver_install(self, pci_output, candidate="580.178.04-0ubuntu0.24.04.1",
+                       dependency="nvidia-dkms-580-open (>= 580.178.04)"):
+        return self.shell(
+            'ensure_base() { :; }\n'
+            'lspci() { printf "%s\\n" "$PCI_OUTPUT"; }\n'
+            'apt-cache() {\n'
+            '    case "$1 $2" in\n'
+            '        "policy nvidia-driver-580-open") printf "  Candidate: %s\\n" "$CANDIDATE" ;;\n'
+            '        "show nvidia-driver-580-open=$CANDIDATE") printf "Depends: %s\\n" "$DEPENDENCY" ;;\n'
+            '        *) return 2 ;;\n'
+            '    esac\n}\n'
+            'sudo() { printf "sudo %s\\n" "$*"; }\n'
+            'mokutil() { :; }\ninstall_driver',
+            PCI_OUTPUT=pci_output, CANDIDATE=candidate, DEPENDENCY=dependency,
+        )
+
+    def test_rtx_50_defaults_to_r580_open_even_without_pci_name(self):
+        for gpu in ("[0300]: GeForce RTX 5080 [10de:ffff]", "[0302]: NVIDIA Corporation Device [10de:2f18]"):
+            with self.subTest(gpu=gpu):
+                result = self.driver_install(gpu)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("sudo apt-get install -y nvidia-driver-580-open=580.178.04-0ubuntu0.24.04.1", result.stdout)
+                self.assertNotIn("ubuntu-drivers install", result.stdout)
+
+    def test_rtx_50_rejects_non_r580_or_transitional_candidate(self):
+        for candidate, dependency in (("(none)", ""), ("595.99.02-1", ""),
+                                      ("580.178.04-1", "nvidia-driver-595-open")):
+            with self.subTest(candidate=candidate, dependency=dependency):
+                result = self.driver_install("[0302]: NVIDIA Device [10de:2f18]", candidate, dependency)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("R580", result.stderr)
+                self.assertNotIn("sudo apt-get install", result.stdout)
+                self.assertNotIn("ubuntu-drivers install", result.stdout)
+
+    def test_other_nvidia_gpus_still_use_ubuntu_driver_recommendation(self):
+        for gpu in ("[0300]: Quadro K620 [10de:13bb]", "[0300]: RTX 5000 Ada Generation [10de:ffff]"):
+            with self.subTest(gpu=gpu):
+                result = self.driver_install(gpu)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("sudo ubuntu-drivers install", result.stdout)
+                self.assertNotIn("sudo apt-get install", result.stdout)
+
     def test_whisper_and_yolo_samples_are_independent(self):
         for name, expected in (("whisper", "jfk.flac"), ("realtime", "jfk.flac"),
                                ("yolo", "yolo11n.pt")):

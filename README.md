@@ -9,7 +9,7 @@
 | 机器 | Whisper / 实时识别 / YOLO | Ollama | Isaac Sim 5.1.0 |
 |---|---|---|---|
 | 本机：双路 Xeon，128 GB 内存，Quadro K620 | CPU 环境，实际推理验证 | CPU，小模型验证 | 无 RT 核心，无法运行；仅交付脚本 |
-| 两台 RTX 5070 Ti 笔记本 | CUDA 13.0 + PyTorch 2.14.1 | 自动 GPU 加速，并检测实际显存加载 | 12 GB 显存低于官方 16 GB 最低规格；脚本警告后允许继续安装，实际运行待验证 |
+| 两台 RTX 5070 Ti 笔记本 | CUDA 13.0 + PyTorch 2.14.1 | 自动 GPU 加速，并检测实际显存加载 | 12 GB 显存低于官方 16 GB 最低规格；已在 R580 驱动上验证无窗口启动 |
 
 RTX 50 系列使用 Blackwell 架构，不能照搬旧显卡的 CUDA/PyTorch 环境。脚本为 CPU 与 CUDA 分别提供完整的依赖锁文件，并在测试时实际执行推理。GPU 环境运行失败不会被记为 CPU 测试通过。
 
@@ -56,7 +56,9 @@ cd ~/ubuntu-ai-kit
 bash scripts/install-driver.sh
 ```
 
-RTX 50 系列安装 Ubuntu 仓库中的 `nvidia-driver-580-open`。该软件包提供 NVIDIA 开源内核模块，与 nouveau 驱动独立。Whisper 和 YOLO 的 CUDA 13.0 环境要求 NVIDIA 驱动至少为 `580.65.06`，安装时会验证版本并运行一次 GPU 矩阵运算。其他 NVIDIA 显卡使用 `ubuntu-drivers install` 按硬件推荐处理。
+RTX 50 系列默认安装 Ubuntu 仓库中的 `nvidia-driver-580-open`。脚本选择仓库当前可用的 R580 补丁版本；没有真实 R580 候选包时会停止安装。该软件包提供 NVIDIA 开源内核模块，与 nouveau 驱动独立。Whisper 和 YOLO 的 CUDA 13.0 环境要求 NVIDIA 驱动至少为 `580.65.06`，安装时会验证版本并运行一次 GPU 矩阵运算。其他 NVIDIA 显卡使用 `ubuntu-drivers install` 按硬件推荐处理。
+
+**在 RTX 5070 Ti 笔记本上安装 Isaac Sim 5.1.0 时，优先使用 `580-open`。** 实测 `595.99.02` 在 RTX 渲染器启动阶段崩溃（退出码 139），切换到 R580 后恢复。预检发现 RTX 50 系列使用其他驱动分支时会发出警告。已装 R595 的机器见[驱动切换与复测](docs/TROUBLESHOOTING.md#isaac-sim-51-启动后段错误r595)。
 
 驱动安装后保存工作，手动重启：
 
@@ -222,7 +224,7 @@ bash scripts/start-isaacsim.sh
 
 首次导入或启动时，请按 NVIDIA 的提示阅读并决定是否接受许可。首次安装和启动需要下载大量包、扩展与资源，建议预留至少 100 GB 空间。
 
-本机只检查该分支脚本语法与硬件拦截逻辑，**没有安装或运行 Isaac Sim**。完整说明见 [Isaac Sim 安装说明](docs/ISAAC_SIM.md)。
+[Isaac Sim 安装说明](docs/ISAAC_SIM.md)包含驱动选择、基础场景测试和目标机器验证记录。
 
 ## 11. 日志、结果与复刻边界
 
@@ -249,7 +251,7 @@ export AI_KIT_HOME="$HOME/ai-data"
 
 `AI_KIT_HOME` 不改变 Ollama 的 systemd 服务配置。该服务的模型仍存放在 `/var/lib/ollama/models`。
 
-Python 主程序及其传递依赖采用锁文件和 SHA-256 校验；Ubuntu 系统包使用当时配置的软件仓库安全更新，无法承诺跨时间获得完全相同的内核和驱动。Ollama 的模型标签也可能更新，测试报告会记录模型 digest。Isaac Sim 仅固定主版本并保存实际依赖清单，该分支尚未完成运行验证，不提供完整环境锁定承诺。
+Python 主程序及其传递依赖采用锁文件和 SHA-256 校验；Ubuntu 系统包使用当时配置的软件仓库安全更新，无法承诺跨时间获得完全相同的内核和驱动。Ollama 的模型标签也可能更新，测试报告会记录模型 digest。Isaac Sim 固定应用版本并保存实际依赖清单，传递依赖未完整锁定。
 
 `test all` 的汇总保存在 `results/summary.tsv`：PASS 为通过，FAIL 为失败，SKIP 为条件不足。文件分句识别通过与麦克风录音通过分别记录。驱动和 Isaac Sim 不在常用软件汇总中，请单独验证。
 

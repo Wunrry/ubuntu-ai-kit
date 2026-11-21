@@ -16,13 +16,23 @@ install_base() {
 }
 install_driver() {
     ensure_base
-    local gpus
+    local gpus driver_package=nvidia-driver-580-open candidate metadata
     gpus=$(nvidia_display_devices)
     [[ -n "$gpus" ]] || die '未检测到 NVIDIA 显卡。'
-    if grep -Eiq 'RTX 50|GB20[0-9]' <<< "$gpus"; then
-        log 'RTX 50 系列：安装 Ubuntu 仓库的 580 开源内核驱动。'
-        # Blackwell 使用 open 内核模块，不能复用 K620 的旧驱动。
-        sudo apt-get install -y nvidia-driver-580-open
+    # 新装系统的 PCI 名称库可能只显示 Device；2f18 是实测笔记本的设备 ID。
+    if grep -Eiq 'GeForce RTX 50[0-9]{2}([^[:alnum:]]|$)|GB20[0-9]|\[10de:2f18\]' <<< "$gpus"; then
+        candidate=$(LC_ALL=C apt-cache policy "$driver_package" | awk '$1 == "Candidate:" { print $2 }')
+        if [[ ! "$candidate" =~ ^([0-9]+:)?580\. ]]; then
+            die "$driver_package 没有 R580 候选版本（${candidate:-无}）。请检查 Ubuntu restricted 软件源，运行 sudo apt-get update 后重试。"
+        fi
+        metadata=$(LC_ALL=C apt-cache show "$driver_package=$candidate") || \
+            die "无法读取 $driver_package=$candidate 的 APT 元数据，请刷新软件源后重试。"
+        # 同名过渡包可能指向其他驱动分支；只接受依赖 R580 实际组件的候选包。
+        if ! grep -Eq '^Depends:.*[ ,]nvidia-(dkms|kernel-source)-580-open([ ,(]|$)' <<< "$metadata"; then
+            die "$driver_package=$candidate 未依赖 R580 开源内核组件，安装已停止。请检查 APT 候选包。"
+        fi
+        log "RTX 50 系列：安装 $driver_package=$candidate（R580 开源内核模块）。"
+        sudo apt-get install -y "$driver_package=$candidate"
     else
         log '按 Ubuntu 的硬件推荐安装驱动。此分支不使用 open 驱动强装旧显卡。'
         sudo ubuntu-drivers install

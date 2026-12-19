@@ -38,6 +38,4 @@ Whisper 测试音频从固定的上游 Git 提交下载，YOLO 测试照片随�
 
 修改 `config/*.in`、`config/cpu.txt`、`config/cu130.txt` 后，运行 `bash scripts/update-locks.sh` 重新生成哈希锁文件，再在相应硬件上验证 CPU 和 CUDA 推理。
 
-锁文件明确指定 PyTorch 的 `+cpu` 或 `+cu130` 版本。安装时从 PyPI 或 PyTorch 官方 wheel 仓库下载，并校验包哈希。
-
-下载缓存与模型不直接包含在脚本压缩包中。首次安装需要联网；这份交付不是离线安装镜像。
+锁文件明确指定 PyTorch 的 `+cpu` 或 `+cu130` 版本。安装时从 PyPI 或 PyTorch 官方 wheel 仓库下载。

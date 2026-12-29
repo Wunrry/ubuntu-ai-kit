@@ -6,7 +6,7 @@
 
 项目脚本和文档采用 [MIT 许可证](../LICENSE)。第三方软件、模型和测试素材各自遵循上游条款。
 
-在本地审核暂存内容，再推送到 GitHub。Git 提交身份由维护者在仓库中设置，提交邮箱可以使用 GitHub 提供的 `noreply` 邮箱。
+在本地审核暂存内容，再推送到 GitHub。
 
 ```bash
 cd ~/ubuntu-ai-kit

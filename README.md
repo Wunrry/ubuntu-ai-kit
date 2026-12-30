@@ -1,6 +1,6 @@
 # Ubuntu AI Kit：从装好 Ubuntu 到 AI 软件可用
 
-本教程从 **Ubuntu 已经安装完成、能够进入桌面并联网** 开始。Ubuntu 安装本身由你的另一份教程负责。目标系统为 **Ubuntu 24.04 LTS / x86_64**。
+本教程从 **Ubuntu 已经安装完成、能够进入桌面并联网** 开始。Ubuntu 安装本身不包含在此教程，推荐系统为 **Ubuntu 24.04 LTS / x86_64**。
 
 本套工具包含 Whisper、麦克风连续语音识别、Ollama、Ultralytics YOLO 和可选 Isaac Sim。每个组件有独立安装、测试入口，也可以一键安装常用组件。默认使用命令行和 Python，模型在本地推理，首次安装和模型下载需要联网。
 

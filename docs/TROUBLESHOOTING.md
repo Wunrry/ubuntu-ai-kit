@@ -140,7 +140,7 @@ UV_CONCURRENT_DOWNLOADS=2 bash scripts/install-all.sh --device cpu
 
 Whisper 官方模型下载器会核对模型 SHA-256；Ollama 的 pull 会验证内容摘要。不要用来源不明的权重替换本工具包模型。
 
-工具包使用官方源，不自动修改系统代理或 apt 镜像。网络畅通不代表各站点永远可达；必要时按你自己的网络环境配置代理后重试。
+工具包使用官方源，不自动修改系统代理或 apt 镜像。必要时按你自己的网络环境配置代理后重试。
 
 ## Ollama 问题
 

@@ -7,7 +7,6 @@
 - Ubuntu 24.04.5 LTS，x86_64，Python 3.12.3。
 - 双路 Intel Xeon E5-2620 v4，共 32 线程；约 128 GB 内存。
 - Quadro K620，AI 软件采用 CPU 路径。
-- 测试前已有 `curl`；交付的基础安装脚本仍显式包含 curl 安装。
 
 ## 实际结果
 
